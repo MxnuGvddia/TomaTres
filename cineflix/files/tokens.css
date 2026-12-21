@@ -1,0 +1,107 @@
+/* ==========================================================================
+   CineFlix · Design tokens (morado neón)
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --bg: #07060B;
+  --bg-2: #0B0912;
+  --surface: #100D18;
+  --surface-2: #18132A;
+  --surface-3: #221B3A;
+  --glass: rgb(16 13 24 / 0.62);
+  --glass-strong: rgb(12 10 19 / 0.86);
+  --line: rgb(255 255 255 / 0.07);
+  --line-2: rgb(255 255 255 / 0.12);
+
+  /* Marca */
+  --primary: #A855F7;
+  --primary-300: #D8B4FE;
+  --primary-400: #C084FC;
+  --primary-600: #9333EA;
+  --primary-700: #7E22CE;
+  --primary-rgb: 168 85 247;
+  --accent: #22D3EE;
+  --accent-rgb: 34 211 238;
+  --pink: #F472B6;
+  --gold: #FBBF24;
+  --success: #34D399;
+  --danger: #F87171;
+
+  /* Texto */
+  --text: #F4F1FA;
+  --text-2: #CFC8E3;
+  --muted: #9C93B5;
+  --muted-2: #6F6789;
+
+  /* Degradados */
+  --grad-primary: linear-gradient(135deg, #C084FC 0%, #A855F7 45%, #7C3AED 100%);
+  --grad-neon: linear-gradient(90deg, #A855F7, #22D3EE);
+  --grad-text: linear-gradient(100deg, #FFFFFF 10%, #E9D5FF 45%, #C084FC 80%);
+  --grad-fade-b: linear-gradient(180deg, rgb(7 6 11 / 0) 0%, rgb(7 6 11 / 0.55) 45%, var(--bg) 100%);
+  --grad-fade-l: linear-gradient(90deg, rgb(7 6 11 / 0.96) 0%, rgb(7 6 11 / 0.7) 38%, rgb(7 6 11 / 0) 72%);
+
+  /* Glow / sombras */
+  --glow-sm: 0 0 12px rgb(var(--primary-rgb) / 0.45);
+  --glow: 0 0 24px rgb(var(--primary-rgb) / 0.45), 0 0 2px rgb(var(--primary-rgb) / 0.9);
+  --glow-lg: 0 0 48px rgb(var(--primary-rgb) / 0.4), 0 0 12px rgb(var(--primary-rgb) / 0.55);
+  --glow-accent: 0 0 18px rgb(var(--accent-rgb) / 0.45);
+  --shadow-1: 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 18px 50px rgb(0 0 0 / 0.55);
+  --shadow-3: 0 30px 80px rgb(0 0 0 / 0.7);
+
+  /* Tipografía */
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --fs-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  --fs-hero: clamp(2.1rem, 1.2rem + 4.2vw, 4.75rem);
+
+  /* Espaciado y layout */
+  --gutter: clamp(16px, 4vw, 56px);
+  --maxw: 1680px;
+  --header-h: 60px;
+  /* Los avisos encima del header (partials/site-banners): core/ui.js pone su altura */
+  --banner-h: 0px;
+  --tabbar-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Radios */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Capas */
+  --z-header: 50;
+  --z-tabbar: 60;
+  --z-preview: 70;
+  --z-dropdown: 80;
+  /* Aladdín: sobre vista previa y desplegables; debajo de sheets, modales y toasts */
+  --z-assistant: 85;
+  --z-sheet: 90;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  /* Movimiento */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t: 280ms;
+  --t-slow: 520ms;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
+}

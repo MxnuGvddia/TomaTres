@@ -1,0 +1,1303 @@
+/* ==========================================================================
+   CineFlix · Estilos añadidos al mockup para la versión Laravel
+   (formularios reales, alertas, sugerencias de búsqueda y reproductor HLS)
+   ========================================================================== */
+
+/* ---------- Controles segmentados con <label> (formularios GET) o enlaces ---------- */
+.seg label,
+.seg a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 1rem;
+  border-radius: var(--r-pill);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+.seg label.is-active,
+.seg a.is-active { color: #fff; }
+.chips label.chip { cursor: pointer; }
+a.chip { text-decoration: none; }
+.profiles-grid form { display: contents; }
+
+/* ---------- Alertas ---------- */
+.alert {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--r-md);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border: 1px solid var(--line-2);
+  background: rgb(255 255 255 / 0.04);
+}
+.alert--success { border-color: rgb(52 211 153 / 0.35); background: rgb(52 211 153 / 0.1); color: #c7f9e4; }
+.alert--error { border-color: rgb(248 113 113 / 0.4); background: rgb(248 113 113 / 0.1); color: #fecaca; }
+/* Modo mantenimiento (CINEFLIX_READ_ONLY), en la pantalla de acceso */
+.alert--warning { display: flex; gap: 0.6rem; align-items: flex-start; border-color: rgb(245 158 11 / 0.4); background: rgb(245 158 11 / 0.1); color: #fde68a; }
+.alert--warning > i { margin-top: 0.15rem; }
+.field-error:empty { display: none; }
+
+/* ---------- Sugerencias de búsqueda ----------
+   GSAP deja un transform en .search-box (crea un contexto de apilamiento):
+   sin z-index propio, las secciones animadas de debajo tapaban el desplegable. */
+.search-hero { position: relative; z-index: 2; }
+.search-box { position: relative; z-index: var(--z-dropdown); }
+.suggest {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  padding: 0.4rem;
+  border-radius: var(--r-lg);
+  background: rgb(16 13 24 / 0.97);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.suggest a {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--r-sm);
+  color: var(--text);
+}
+.suggest a:hover, .suggest a.is-active { background: rgb(var(--primary-rgb) / 0.16); }
+.suggest img, .suggest .avatar-ph { width: 40px; height: 56px; object-fit: cover; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; font-size: 0.75rem; }
+.suggest b { display: block; font-size: 0.92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suggest small { color: var(--muted); font-size: 0.78rem; }
+.suggest__type { font-size: 0.7rem; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.suggest__all { display: block !important; text-align: center; font-size: 0.85rem; color: var(--primary-300) !important; padding: 0.6rem !important; }
+
+/* ---------- Reproductor HLS (página /ver) ---------- */
+.player.watch { position: fixed; }
+.player.watch .player__stage { cursor: default; }
+.player.watch.is-idle { cursor: none; }
+/* clip y no solo hidden: el panel de información cerrado sobresale 420 px por la derecha
+   y, con hidden, llevar a la vista un botón (el de imagen en imagen) desplazaba el
+   reproductor entero hacia un lado. hidden queda para los navegadores sin clip */
+.vp { outline: none; overflow: hidden; overflow: clip; }
+.vp video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.vp:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
+.vp:-webkit-full-screen { width: 100vw; height: 100vh; }
+
+/* Subtítulos: el estilo elegido por el usuario llega como variables en .vp
+   (tamaño, color, fondo, fuente, contorno, negrita y posición) */
+.vp-cues {
+  /* 100 % = un tamaño normal en cualquier pantalla: crece con el lado corto de la
+     ventana (teléfono ~15 px, tablet ~22 px, portátil ~22 px, 1080p a pantalla
+     completa ~29 px). Antes era fijo y en un teléfono horizontal salía enorme */
+  --cue-size: clamp(0.9rem, 2vmin + 0.45rem, 1.9rem);
+  position: absolute;
+  left: 50%;
+  bottom: var(--cue-offset, 12%);
+  z-index: 2;
+  width: min(92%, 1100px);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  pointer-events: none;
+  text-align: center;
+  transition: bottom var(--t) var(--ease);
+}
+.vp:not(.is-idle) .vp-cues { bottom: max(var(--cue-offset, 12%), 96px); }
+.vp-cues span, .vp-style__sample {
+  display: inline-block;
+  padding: var(--cue-pad, 0.12em 0.45em);
+  border-radius: 6px;
+  background: var(--cue-bg, rgb(0 0 0 / 0.7));
+  color: var(--cue-color, #fff);
+  font-family: var(--cue-font, var(--font-body));
+  font-size: calc(var(--cue-size) * var(--cue-scale, 1));
+  font-weight: var(--cue-weight, 500);
+  line-height: 1.35;
+  text-shadow: var(--cue-shadow, 0 2px 4px rgb(0 0 0 / 0.9), 0 0 2px rgb(0 0 0 / 0.8));
+  white-space: pre-line;
+}
+
+.vp-bigplay {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 3;
+  width: 84px;
+  height: 84px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  color: #fff;
+  background: var(--grad-primary);
+  box-shadow: var(--glow-lg);
+  transition: transform var(--t) var(--ease);
+}
+.vp-bigplay:hover { transform: translate(-50%, -50%) scale(1.06); }
+
+.vp-message {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  background: rgb(5 4 7 / 0.88);
+}
+.vp-message i { font-size: 3rem; color: var(--primary-400); }
+.vp-message h4 { font-size: 1.15rem; }
+.vp-message p { color: var(--muted); font-size: 0.9rem; max-width: 460px; }
+.vp-message__actions { display: flex; gap: 0.6rem; margin-top: 0.75rem; flex-wrap: wrap; justify-content: center; }
+
+.vp-controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  padding: 2.5rem 1rem 0.75rem;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.4) 60%, transparent);
+  transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.vp.is-idle .vp-controls { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.vp-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.vp-group { display: flex; align-items: center; gap: 0.15rem; min-width: 0; }
+.vp-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 1.3rem;
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+.vp-btn:hover { background: rgb(255 255 255 / 0.1); }
+.vp-btn.is-on { color: var(--primary-300); }
+.vp-btn:disabled { opacity: 0.35; pointer-events: none; }
+.vp-time { margin-left: 0.5rem; font-size: 0.82rem; font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+
+.vp-volume { display: flex; align-items: center; }
+.vp-volume__input { width: 0; opacity: 0; transition: width var(--t) var(--ease), opacity var(--t); accent-color: var(--primary); }
+.vp-volume:hover .vp-volume__input, .vp-volume:focus-within .vp-volume__input { width: 84px; opacity: 1; margin: 0 0.35rem; }
+
+.vp-progress { position: relative; height: 18px; margin-bottom: 0.35rem; display: flex; align-items: center; }
+.vp-progress__track { position: absolute; left: 0; right: 0; height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.18); overflow: hidden; transition: height var(--t-fast); }
+.vp-progress:hover .vp-progress__track { height: 6px; }
+.vp-progress__buffer, .vp-progress__fill { position: absolute; inset: 0 auto 0 0; width: 0; }
+.vp-progress__buffer { background: rgb(255 255 255 / 0.28); }
+.vp-progress__fill { background: var(--grad-neon); box-shadow: var(--glow-sm); }
+.vp-progress__input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.vp-progress__tip {
+  position: absolute;
+  bottom: 22px;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.85);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.vp-menu {
+  position: absolute;
+  right: 1rem;
+  bottom: 76px;
+  z-index: 6;
+  width: min(360px, calc(100% - 2rem));
+  max-height: min(72%, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.4rem;
+  border-radius: var(--r-lg);
+  background: rgb(14 11 22 / 0.94);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  scrollbar-width: thin;
+}
+.vp-menu__title { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.65rem 0.4rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.vp-menu__title button { color: var(--text); font-size: 1rem; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -0.25rem 0 -0.25rem -0.3rem; border-radius: 8px; }
+.vp-menu__title button:hover { background: rgb(255 255 255 / 0.08); }
+.vp-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--r-sm);
+  font-size: 0.88rem;
+  text-align: left;
+  color: var(--text);
+}
+button.vp-menu__item:hover { background: rgb(255 255 255 / 0.07); }
+.vp-menu__item small { display: block; margin-top: 0.1rem; color: var(--muted); font-size: 0.76rem; }
+.vp-menu__label { min-width: 0; flex: 1; }
+.vp-menu__label > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.vp-menu__item.is-active { color: var(--primary-300); }
+.vp-menu__item.is-active::after { content: '✓'; font-weight: 700; flex-shrink: 0; }
+.vp-menu__item.has-caret::after { content: '›'; font-size: 1.2rem; color: var(--muted); flex-shrink: 0; }
+.vp-menu__item.is-loading { pointer-events: none; opacity: 0.75; }
+.vp-menu__item.is-loading::after { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(var(--primary-rgb) / 0.25); border-top-color: var(--primary); animation: spin 0.8s linear infinite; flex-shrink: 0; }
+.vp-menu__item i { font-size: 1.1rem; color: var(--primary-300); flex-shrink: 0; }
+/* El 4K del selector de calidad, en dorado; con candado, una calidad de las cuentas (a un invitado le pide iniciar sesión) */
+.vp-menu__item.is-4k .vp-menu__label > span { color: var(--gold); font-weight: 700; }
+/* El 4K dentro de un texto del menú (la calidad de un servidor en «Servidores») */
+.vp-menu__label .vp-menu__4k { color: var(--gold); font-weight: 700; }
+.vp-menu__label .vp-menu__lock { margin-left: 0.3rem; font-size: 0.9rem; vertical-align: -0.1em; color: var(--gold); }
+/* Servidor con video directo (sus segmentos no pasan por nuestro proxy); los lentos no lo llevan */
+.vp-menu__label .vp-menu__direct { margin-left: 0.3rem; font-size: 0.95rem; vertical-align: -0.12em; color: #fbbf24; }
+.vp-menu__stepper { display: flex; align-items: center; gap: 0.35rem; }
+.vp-menu__stepper button { width: 30px; height: 30px; border-radius: 8px; background: rgb(255 255 255 / 0.08); color: #fff; font-weight: 700; }
+.vp-menu__stepper button:hover { background: rgb(255 255 255 / 0.16); }
+.vp-menu__stepper output { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; font-size: 0.85rem; white-space: nowrap; }
+/* El valor ("+12,5 s") necesita más ancho que los botones − y + */
+.vp-menu__stepper .vp-menu__stepper-value { width: auto; min-width: 4.6rem; padding: 0 0.5rem; white-space: nowrap; }
+/* Idioma con la pista que se está viendo */
+.vp-menu__item.is-current > .vp-menu__label > span { color: var(--primary-300); }
+/* Fila con interruptor (Reproducción automática): el de .switch, encendido según aria-checked */
+.vp-menu__item--switch[aria-checked="true"] .switch__track { background: var(--primary); box-shadow: var(--glow-sm); }
+.vp-menu__item--switch[aria-checked="true"] .switch__track::after { transform: translateX(18px); }
+.vp-menu__note { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.7rem 0.6rem; font-size: 0.76rem; color: var(--muted-2); }
+.vp-menu__note--error { color: #fecaca; flex-wrap: wrap; }
+.vp-menu__note .btn { margin-left: auto; }
+.vp-menu__sep { height: 1px; margin: 0.35rem 0.5rem; background: var(--line); }
+.vp-menu__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 0.7rem 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-2);
+  text-align: left;
+}
+.vp-menu__group:not(:first-of-type) { border-top: 1px solid var(--line); margin-top: 0.3rem; }
+.vp-menu__group--toggle { cursor: pointer; padding-bottom: 0.6rem; }
+.vp-menu__group--toggle:hover { color: var(--text); }
+.vp-menu__link {
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--r-pill);
+  background: rgb(var(--primary-rgb) / 0.16);
+  color: var(--primary-200, #E9D5FF);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.vp-menu__link:hover { background: rgb(var(--primary-rgb) / 0.3); }
+.vp-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(var(--primary-rgb) / 0.25); border-top-color: var(--primary); animation: spin 0.8s linear infinite; flex-shrink: 0; }
+
+/* Personalización de subtítulos */
+.vp-style { display: grid; gap: 0.85rem; padding: 0.25rem 0.7rem 0.7rem; }
+.vp-style__preview {
+  --cue-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  padding: 0.75rem;
+  border-radius: var(--r-md, 12px);
+  background: linear-gradient(135deg, #3b2a5c, #1d3b4f 55%, #4a3326);
+  overflow: hidden;
+  text-align: center;
+}
+.vp-style__preview .vp-style__sample { font-size: min(calc(var(--cue-size) * var(--cue-scale, 1)), 1.9rem); }
+.vp-style__row { display: grid; gap: 0.45rem; font-size: 0.8rem; color: var(--text-2); }
+.vp-style__row > span:first-child { display: flex; justify-content: space-between; }
+.vp-style__row output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.vp-style__toggle { grid-template-columns: 1fr auto; align-items: center; cursor: pointer; }
+.vp-style .range { height: 5px; }
+.vp-swatches { display: flex; gap: 0.5rem; }
+.vp-swatch { width: 30px; height: 30px; border-radius: 50%; background: var(--sw); border: 2px solid rgb(255 255 255 / 0.2); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.25); transition: transform var(--t-fast); }
+.vp-swatch:hover { transform: scale(1.08); }
+.vp-swatch.is-active { border-color: var(--primary-300); box-shadow: 0 0 0 3px rgb(var(--primary-rgb) / 0.45); }
+.vp-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.25rem; padding: 0.2rem; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.06); }
+.vp-seg button { padding: 0.4rem 0.3rem; border-radius: var(--r-pill); font-size: 0.76rem; color: var(--text-2); white-space: nowrap; }
+.vp-seg button:hover { color: var(--text); }
+.vp-seg button.is-active { background: var(--primary); color: #fff; box-shadow: var(--glow-sm); }
+.vp-style__reset { justify-self: start; }
+
+.vp-next {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 96px;
+  z-index: 6;
+  display: grid;
+  gap: 0.3rem;
+  width: min(320px, calc(100% - 2.5rem));
+  padding: 1rem;
+  border-radius: var(--r-lg);
+  background: var(--glass-strong);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+}
+.vp-next small { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.vp-next b { font-size: 0.95rem; }
+.vp-next__actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+
+.vp-toast {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  z-index: 7;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--r-pill);
+  background: rgb(0 0 0 / 0.78);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .vp-controls { padding: 2rem 0.5rem 0.4rem; }
+  .vp-btn { width: 36px; height: 36px; font-size: 1.15rem; }
+  .vp-time { font-size: 0.74rem; margin-left: 0.25rem; }
+  .vp-menu { left: 0.5rem; right: 0.5rem; bottom: 64px; width: auto; max-height: calc(100% - 80px); }
+}
+
+/* ---------- Catálogo: resultados que se actualizan por Ajax ---------- */
+.catalog-results { transition: opacity var(--t-fast) var(--ease); }
+.catalog-results.is-loading { opacity: 0.45; pointer-events: none; }
+/* TV · Animé · Doramas: en móvil no hay menú superior */
+.catalog-tabs { display: flex; width: 100%; margin-bottom: 1.25rem; }
+.catalog-tabs a { flex: 1; padding-inline: 0.5rem; }
+@media (min-width: 1024px) { .catalog-tabs { display: none; } }
+
+/* ---------- Transmitiendo a la TV (Google Cast) ---------- */
+.vp-cast {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: radial-gradient(circle at 50% 45%, rgb(var(--primary-rgb) / 0.22), transparent 60%), rgb(4 3 8 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.vp-cast i { font-size: clamp(2.6rem, 6vw, 4rem); color: var(--primary-300); filter: drop-shadow(0 0 18px rgb(var(--primary-rgb) / 0.55)); }
+.vp-cast p { font-size: clamp(1rem, 0.9rem + 0.6vw, 1.35rem); }
+.vp-cast small { color: var(--muted); font-size: 0.82rem; }
+.vp.is-casting .vp-cues { display: none; }
+.vp-btn#vpCast.is-on { color: var(--primary-300); }
+
+/* ---------- Mi lista de un invitado: se guarda en su navegador ---------- */
+.page-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.page-note i { margin-right: 0.35rem; color: var(--primary-400); font-size: 1rem; vertical-align: -0.15em; }
+.page-note a { color: var(--primary-300); font-weight: 600; }
+.page-note a:hover { text-decoration: underline; }
+
+/* ---------- Detalles del título: palabras clave como etiquetas ---------- */
+.fact--wide { grid-column: 1 / -1; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.45rem; font-weight: 500; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 28px;
+  padding: 0 0.75rem;
+  border-radius: var(--r-pill);
+  border: 1px solid rgb(var(--primary-rgb) / 0.28);
+  background: rgb(var(--primary-rgb) / 0.1);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.tag::before { content: '#'; color: var(--primary-400); font-weight: 700; }
+
+/* ---------- Calificación de IMDb en la ficha (llega por Ajax la primera vez) ---------- */
+.score-source--imdb { color: #F5C518; }
+a.score-source:hover { text-decoration: underline; }
+.detail-score.is-loading .ring { animation: score-pulse 1.4s ease-in-out infinite; }
+.detail-score.is-loading .ring__val { opacity: 0.55; }
+@keyframes score-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .detail-score.is-loading .ring { animation: none; } }
+
+/* ---------- Títulos grandes: máximo dos líneas (sin cortar g, p, y del final) ---------- */
+.detail-title.clamp-2, .hero-slide__title.clamp-2, .feature__title.clamp-2 { padding-bottom: 0.08em; }
+
+/* ---------- Móvil: con el header oculto, la toolbar y las pestañas suben a su sitio ---------- */
+.toolbar, .detail-tabs { transition: top var(--t) var(--ease); }
+.is-header-hidden .toolbar, .is-header-hidden .detail-tabs { top: var(--safe-top); }
+
+/* ---------- Reproductor a pantalla completa: el video ocupa todo el ancho y alto ---------- */
+.player.watch { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.player.watch .player__stage { padding: 0; }
+.player.watch .player__frame { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+
+/* Arriba, dentro del reproductor (también en pantalla completa); se oculta con los controles */
+.vp .player__bar { z-index: 6; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+.vp.is-idle .player__bar { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+.player__heading p { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.player__heading .player__source { flex-shrink: 0; }
+.player__heading .player__source::before { content: '·'; color: var(--muted-2); margin-right: 0.15rem; }
+@media (max-width: 767px) { .player__heading .player__source { display: none; } }
+
+/* Abajo: margen para la barra de gestos y los bordes redondeados del teléfono */
+.player.watch .vp-controls { padding: 3rem max(1rem, env(safe-area-inset-right)) calc(0.75rem + var(--safe-bottom)) max(1rem, env(safe-area-inset-left)); }
+
+/* Móvil: retroceder, reproducir y avanzar en el centro, al alcance del pulgar */
+.vp-center { display: none; }
+@media (hover: none), (max-width: 767px) {
+  .vp-center {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 9vw, 3.5rem);
+    transform: translate(-50%, -50%);
+    transition: opacity var(--t) var(--ease);
+  }
+  .vp.is-idle .vp-center { opacity: 0; pointer-events: none; }
+  .vp:not(.is-buffering) #vpLoader:not([hidden]) ~ .vp-center, .vp-bigplay:not([hidden]) ~ .vp-center, .vp.is-casting .vp-center { display: none; }
+  /* touch-action: los toques rápidos son saltos, no un zoom de doble toque */
+  .vp-center__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 1.6rem; background: rgb(0 0 0 / 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); touch-action: manipulation; }
+  .vp-center__btn--play { position: relative; width: 72px; height: 72px; font-size: 2.1rem; background: rgb(var(--primary-rgb) / 0.85); box-shadow: var(--glow-sm); }
+  .vp-center__btn:active { transform: scale(0.94); }
+  /* Los ±10 s de la barra son de escritorio: aquí ya están los del centro */
+  .vp-btn--skip { display: none; }
+  /* Cargando tras un salto: los botones siguen a mano, la rueda gira alrededor del central y el texto
+     baja bajo la fila. Con los controles ocultos, la rueda de siempre */
+  .vp.is-buffering:not(.is-idle) .player__loader .spinner { display: none; }
+  .vp.is-buffering:not(.is-idle) .player__loader { padding-top: 9rem; }
+  .vp.is-buffering .vp-center__btn--play::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgb(var(--primary-rgb) / 0.25); border-top-color: var(--primary); animation: spin 0.9s linear infinite; pointer-events: none; }
+}
+
+/* ---------- "Próximamente": pregunta antes de intentar verla en el reproductor ---------- */
+.coming-soon { display: inline-flex; }
+.coming-soon > .btn { flex: 1 1 auto; }
+.coming-soon .coming-soon__panel {
+  top: auto;
+  bottom: calc(100% + 10px);
+  right: auto;
+  left: 0;
+  width: min(320px, calc(100vw - 2 * var(--gutter)));
+  padding: 0.95rem 1rem 1rem;
+  transform-origin: bottom left;
+  transform: translateY(6px) scale(0.98);
+}
+.coming-soon.is-open .coming-soon__panel { transform: none; }
+.coming-soon__title { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.92rem; }
+.coming-soon__title i { color: var(--primary-300); }
+.coming-soon__text { margin-top: 0.4rem; color: var(--text-2); font-size: 0.85rem; line-height: 1.45; }
+.coming-soon__actions { display: flex; gap: 0.5rem; margin-top: 0.85rem; }
+
+/* ---------- Reproductor: panel lateral con la información del título ---------- */
+.vp-info {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 100%);
+  outline: none;
+  background: rgb(12 10 19 / 0.95);
+  border-left: 1px solid var(--line-2);
+  box-shadow: -24px 0 60px rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.32s var(--ease), visibility 0s linear 0.32s;
+}
+.vp-info.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+.vp-info__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: calc(var(--safe-top) + 0.75rem) max(1rem, env(safe-area-inset-right)) 0.5rem 1.25rem;
+}
+.vp-info__eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.vp-info__body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem max(1.25rem, env(safe-area-inset-right)) calc(1.5rem + var(--safe-bottom)) 1.25rem;
+  scrollbar-width: thin;
+}
+.vp-info__intro { display: flex; align-items: flex-start; gap: 1rem; }
+.vp-info__poster { flex: 0 0 84px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-sm); background: var(--surface-2); }
+.vp-info__poster img { width: 100%; height: 100%; object-fit: cover; }
+.vp-info__title { font-size: 1.25rem; line-height: 1.2; }
+.vp-info__meta { flex-wrap: wrap; margin-top: 0.35rem; color: var(--text-2); font-size: 0.82rem; }
+.vp-info__score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.9rem; }
+.vp-info__score .ph-star { color: #F5C518; }
+.vp-info__score span { color: var(--muted); font-size: 0.8rem; }
+.vp-info__genres { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+.vp-info__section { margin-top: 1.4rem; }
+.vp-info__section h5 { margin-bottom: 0.55rem; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.vp-info__text { color: var(--text-2); font-size: 0.9rem; line-height: 1.6; }
+.vp-info__tagline { margin-bottom: 0.4rem; font-size: 0.9rem; font-style: italic; }
+.vp-info__episode { font-size: 0.92rem; }
+.vp-info__small { margin: 0.2rem 0 0.5rem; color: var(--muted); font-size: 0.8rem; }
+.vp-info__people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.vp-info__person { display: flex; align-items: center; gap: 0.6rem; min-width: 0; padding: 0.35rem; border-radius: var(--r-sm); }
+.vp-info__person:hover { background: rgb(255 255 255 / 0.06); }
+.vp-info__avatar { display: grid; flex: 0 0 40px; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--surface-3); }
+.vp-info__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.vp-info__avatar .avatar-ph { font-size: 0.8rem; }
+.vp-info__who { display: flex; flex-direction: column; min-width: 0; }
+.vp-info__who b, .vp-info__who small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vp-info__who b { font-size: 0.84rem; font-weight: 600; }
+.vp-info__who small { color: var(--muted); font-size: 0.76rem; }
+.vp-info__facts { display: grid; gap: 0.55rem; margin: 0; }
+.vp-info__facts div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; font-size: 0.86rem; }
+.vp-info__facts dt { color: var(--muted); }
+.vp-info__facts dd { margin: 0; }
+.vp-info__facts a:hover { color: var(--primary-300); text-decoration: underline; }
+.vp-info__more { width: 100%; margin-top: 1.5rem; justify-content: center; }
+@media (max-width: 767px) {
+  .vp-info { width: 100%; border-left: 0; }
+}
+
+/* ---------- Reproductor de una serie: temporadas y episodios (el panel lateral de .vp-info) ---------- */
+.vp-episodes__season { padding: 0.25rem max(1.25rem, env(safe-area-inset-right)) 0.75rem 1.25rem; }
+.vp-episodes__season .select { width: 100%; }
+.vp-episodes__note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 max(1.25rem, env(safe-area-inset-right)) 0.75rem 1.25rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: rgb(var(--primary-rgb) / 0.14);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.vp-episodes__note i { flex-shrink: 0; color: var(--primary-300); font-size: 1rem; }
+.vp-episodes__body { padding: 0 max(0.6rem, env(safe-area-inset-right)) calc(1rem + var(--safe-bottom)) 0.6rem; }
+.vp-episodes__list { display: grid; gap: 0.2rem; transition: opacity var(--t-fast) var(--ease); }
+.vp-episodes__list.is-loading { opacity: 0.45; pointer-events: none; }
+.vp-episodes__empty { padding: 0.5rem 0.65rem; color: var(--muted); font-size: 0.85rem; }
+/* Cada episodio publicado lleva a la derecha «Marcar como visto», fuera de su enlace */
+.vp-episode-row { position: relative; }
+.vp-episode-row:has(.vp-episode__watched) .vp-episode { padding-right: 2.9rem; }
+.vp-episode__watched {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--muted);
+  font-size: 0.95rem;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+@media (hover: hover) { .vp-episode__watched:hover { background: rgb(var(--primary-rgb) / 0.3); color: var(--text); } }
+.vp-episode__watched:focus-visible { outline: 2px solid var(--primary-400); outline-offset: 2px; }
+.vp-episode__watched.is-watched { border-color: var(--primary); background: var(--primary); color: #fff; }
+.vp-episode {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: start;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--r-md);
+  color: var(--text);
+  transition: background var(--t-fast) var(--ease);
+}
+/* Solo con ratón: tras un toque, el hover se quedaría en el episodio que estaba debajo del botón */
+@media (hover: hover) {
+  a.vp-episode:hover { background: rgb(255 255 255 / 0.06); }
+  a.vp-episode:hover .vp-episode__play { opacity: 1; }
+}
+a.vp-episode:focus-visible { outline: 2px solid var(--primary-400); outline-offset: -2px; }
+.vp-episode.is-current { background: rgb(var(--primary-rgb) / 0.16); box-shadow: inset 0 0 0 1px rgb(var(--primary-rgb) / 0.45); }
+.vp-episode.is-upcoming { opacity: 0.55; }
+.vp-episode__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-sm); background: var(--surface-2); }
+.vp-episode__media img { width: 100%; height: 100%; object-fit: cover; }
+.vp-episode__play { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(7 6 11 / 0.35); font-size: 1.35rem; opacity: 0; transition: opacity var(--t-fast); }
+.vp-episode.is-current .vp-episode__play { display: none; }
+.vp-episode .progress { border-radius: 0; }
+.vp-episode__text { display: grid; gap: 0.2rem; min-width: 0; }
+.vp-episode__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 0.88rem; font-weight: 600; line-height: 1.3; }
+.vp-episode.is-current .vp-episode__title { color: var(--primary-300); }
+.vp-episode__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.74rem; }
+.vp-episode__now { padding: 0.05rem 0.45rem; border-radius: var(--r-pill); background: var(--primary); color: #fff; font-size: 0.68rem; font-weight: 700; }
+.vp-episode__plot { color: var(--text-2); font-size: 0.78rem; line-height: 1.45; }
+@media (max-width: 767px) {
+  .vp-episode { grid-template-columns: 112px minmax(0, 1fr); gap: 0.7rem; }
+}
+
+/* ---------- Reproductor: idioma del audio (con lo que suena: EN, LAT…) y servidores ---------- */
+.vp-btn--chip { display: inline-flex; gap: 0.35rem; width: auto; min-width: 40px; padding: 0 0.55rem; }
+.vp-btn__chip {
+  padding: 0.12rem 0.35rem;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+.vp-btn__chip:empty { display: none; }
+
+/* Aviso "También en español latino · Cambiar" */
+.vp-offer {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 96px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(420px, calc(100% - 2.5rem));
+  padding: 0.65rem 0.6rem 0.65rem 0.95rem;
+  border-radius: var(--r-lg);
+  background: var(--glass-strong);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+}
+.vp-offer > i { color: var(--primary-300); font-size: 1.45rem; }
+.vp-offer__text { display: grid; min-width: 0; margin-right: 0.25rem; }
+.vp-offer__text small { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.vp-offer__text b { overflow: hidden; font-size: 0.95rem; white-space: nowrap; text-overflow: ellipsis; }
+.vp-offer .icon-btn { width: 34px; height: 34px; font-size: 1rem; }
+
+/* «Saltar intro», «Saltar recap» y «Saltar créditos» (TheIntroDB): encima del aviso si hay uno */
+.vp-skip {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 96px;
+  z-index: 6;
+  padding: 0 1.15rem;
+  border-radius: var(--r-md);
+  background: rgb(12 10 19 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-weight: 700;
+}
+.vp-skip:hover, .vp-skip:focus-visible { background: #fff; border-color: #fff; color: #0b0912; }
+.vp-offer:not([hidden]) ~ .vp-skip { bottom: 168px; }
+
+/* Anuncio sobre el video (Sistema → Anuncios, #vpOverlayAd): centrado encima de los controles, como los
+   de YouTube, con «Publicidad» y la X en una fila propia, fuera del anuncio. No se mueve al ocultarse los
+   controles: si bajara con ellos, quien va a por la X pulsaría el anuncio. Ocupa lo que su anuncio y no se
+   ve hasta que este aparece. Mientras está, los subtítulos y los avisos de la derecha suben su alto (--ad-h,
+   lo pone pages/watch.js) */
+.vp-ad.ad-slot {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  /* Sobre el degradado de los controles; los menús, que van después, quedan encima */
+  z-index: 6;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 6px;
+  border-radius: var(--r-md);
+  background: rgb(7 6 11 / 0.72);
+  container-type: normal;
+  transform: translateX(-50%);
+}
+.vp-ad.ad-slot:not(.is-filled) { visibility: hidden; pointer-events: none; }
+.vp-ad .ad-slot__label { margin: 0 0 6px; padding: 0 30px 0 2px; line-height: 22px; text-align: left; }
+.vp-ad .ad-slot__frame { min-height: 0; }
+.vp-ad__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.vp-ad__close:hover, .vp-ad__close:focus-visible { background: rgb(255 255 255 / 0.18); color: #fff; }
+.vp.has-ad .vp-cues { bottom: max(var(--cue-offset, 12%), calc(var(--ad-h) + 108px)); }
+.vp.has-ad .vp-offer, .vp.has-ad .vp-skip { bottom: calc(var(--ad-h) + 108px); }
+.vp.has-ad .vp-offer:not([hidden]) ~ .vp-skip { bottom: calc(var(--ad-h) + 180px); }
+
+/* Anuncio de video (Sistema → Anuncios, pre-roll y mid-roll, #vpVast): su video ocupa el reproductor por
+   encima de la película, cuyos controles y avisos se esconden mientras suena; la barra de arriba (volver,
+   información) sigue a mano. Abajo, como en YouTube: el sonido, «Publicidad · 0:25», «Más información» y,
+   a la derecha, «Saltar anuncio» cuando el anuncio lo deja; debajo de todo, su avance */
+.vp-vast {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+}
+.vp-vast__video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* Con enlace del anunciante, un toque en el video lo abre */
+.vp-vast.is-clickable .vp-vast__video { cursor: pointer; }
+.vp-vast__bar {
+  position: absolute;
+  inset: auto 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem max(1rem, env(safe-area-inset-right)) calc(0.75rem + var(--safe-bottom)) max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.3) 60%, transparent);
+  pointer-events: none;
+}
+.vp-vast__bar > * { pointer-events: auto; }
+.vp-vast__badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vp-vast__more { gap: 0.4rem; }
+.vp-vast__skip {
+  margin-left: auto;
+  gap: 0.5rem;
+  padding: 0 1.15rem;
+  border-radius: var(--r-md);
+  background: rgb(12 10 19 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vp-vast__skip:not(:disabled):hover, .vp-vast__skip:not(:disabled):focus-visible { background: #fff; border-color: #fff; color: #0b0912; }
+/* La cuenta atrás se lee, pero aún no se pulsa. El botón sigue recibiendo el toque (.btn[disabled] lo deja pasar con
+   pointer-events: none) para que no llegue al video de debajo y abra al anunciante */
+.vp-vast__skip:disabled { border-color: rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.85); cursor: default; opacity: 1; pointer-events: auto; }
+.vp-vast__skip:disabled i { display: none; }
+.vp-vast__progress { position: absolute; inset: auto 0 0; height: 4px; background: rgb(255 255 255 / 0.22); }
+.vp-vast__progress span { display: block; width: 0; height: 100%; background: #fbbf24; transition: width 0.25s linear; }
+.vp-vast__resume {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 2rem;
+}
+.vp.is-vast .vp-controls, .vp.is-vast .vp-center, .vp.is-vast .vp-bigplay, .vp.is-vast .vp-skip, .vp.is-vast .vp-offer,
+.vp.is-vast .vp-ad, .vp.is-vast .vp-cues, .vp.is-vast .vp-next, .vp.is-vast .player__loader { display: none; }
+/* El pre-roll que solo empieza con un clic, al abrir el reproductor: su botón grande, sin la búsqueda de servidores detrás */
+.vp.is-vast-click .player__loader { visibility: hidden; }
+
+@media (max-width: 767px) {
+  .vp-vast__bar { gap: 0.35rem; padding-inline: 0.6rem; }
+  .vp-vast__more span { display: none; }
+  .vp-vast__more { padding: 0 0.7rem; }
+  .vp-vast__skip { padding: 0 0.85rem; }
+}
+
+@media (max-width: 767px) {
+  /* En el teléfono el botón de audio muestra solo la etiqueta (EN, LAT…) */
+  .vp-btn--chip.has-label > i { display: none; }
+  .vp-btn--chip { padding: 0 0.4rem; }
+  .vp-offer { left: 0.75rem; right: 0.75rem; bottom: 84px; max-width: none; }
+  .vp-skip { right: 0.75rem; bottom: 84px; }
+  .vp-offer:not([hidden]) ~ .vp-skip { bottom: 152px; }
+  .vp-ad.ad-slot { bottom: 84px; }
+  .vp.has-ad .vp-cues { bottom: max(var(--cue-offset, 12%), calc(var(--ad-h) + 96px)); }
+  .vp.has-ad .vp-offer, .vp.has-ad .vp-skip { bottom: calc(var(--ad-h) + 96px); }
+  .vp.has-ad .vp-offer:not([hidden]) ~ .vp-skip { bottom: calc(var(--ad-h) + 164px); }
+  /* Episodio anterior/siguiente, audio, servidores, subtítulos, ajustes, TV y
+     pantalla completa caben en 375 px; si no, se recorta el tiempo, no los botones */
+  .player.watch .vp-row .vp-btn { width: 34px; }
+  .player.watch .vp-row .vp-btn--chip { width: auto; }
+  .player.watch .vp-row > .vp-group:first-child { flex: 1 1 auto; min-width: 0; }
+  .player.watch .vp-time { overflow: hidden; margin-left: 0.25rem; text-overflow: ellipsis; }
+  /* El volumen se silencia con su botón; el deslizador no cabe (y en el iPhone no cambia nada) */
+  .player.watch .vp-volume__input { display: none; }
+}
+/* Teléfono en vertical: en la barra, pausa, volumen, tiempo, subtítulos, ajustes y pantalla completa. Lo demás
+   (.vp-secondary: episodios, Party, TV, audio y servidores) se abre desde Ajustes (pages/watch.js, COMPACT_BAR) */
+@media (max-width: 520px) {
+  .player.watch .vp-row .vp-secondary { display: none; }
+}
+
+/* ---------- App instalable: ventana "Instala CineFlix" (core/pwa.js) ---------- */
+.pwa-install {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem 0.9rem;
+  align-items: center;
+  width: min(400px, calc(100vw - 2 * var(--gutter)));
+  padding: 1rem;
+  border-radius: var(--r-lg);
+  background: var(--glass-strong);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.pwa-install.is-open { opacity: 1; transform: none; }
+.pwa-install__icon { width: 56px; height: 56px; border-radius: 14px; }
+.pwa-install__text b { font-size: 1rem; }
+.pwa-install__text p { margin-top: 0.2rem; color: var(--text-2); font-size: 0.85rem; line-height: 1.45; }
+.pwa-install__text p b { color: var(--text); font-size: inherit; }
+.pwa-install__actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 0.5rem; }
+@media (max-width: 1023px) {
+  /* Sobre la barra de pestañas */
+  .pwa-install { left: var(--gutter); right: var(--gutter); bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px); width: auto; }
+}
+
+/* ---------- Aladdín: toasts y "Instala CineFlix" suben para no tapar su burbuja ---------- */
+body:has(cf-aladdin:not([hidden])) .pwa-install { bottom: calc(1.25rem + 72px); }
+body:has(cf-aladdin:not([hidden])) .toasts { bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 14px + 70px); }
+@media (min-width: 1024px) {
+  body:has(cf-aladdin:not([hidden])) .toasts { bottom: calc(28px + 76px); }
+}
+@media (max-width: 1023px) {
+  body:has(cf-aladdin:not([hidden])) .pwa-install { bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px + 70px); }
+}
+
+/* ---------- CineFlix Party: botón, panel del reproductor, burbujas de chat, botón flotante e invitación ---------- */
+.vp-party-anchor { position: relative; display: inline-flex; }
+.vp-party-btn { position: relative; }
+/* Novedad: «Nuevo» sobre el botón y un globo que apunta a él */
+.vp-party-btn__new {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  height: 14px;
+  padding: 0 4px;
+  transform: translateX(-50%);
+  border-radius: var(--r-pill);
+  font-size: 0.52rem;
+  pointer-events: none;
+}
+.vp-party-hint {
+  position: absolute;
+  right: -4px;
+  bottom: calc(100% + 12px);
+  z-index: 7;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: min(260px, 72vw);
+  padding: 0.5rem 0.3rem 0.5rem 0.75rem;
+  border: 1px solid rgb(var(--primary-rgb) / 0.5);
+  border-radius: var(--r-md);
+  background: rgb(12 10 20 / 0.94);
+  box-shadow: var(--shadow-3), 0 0 24px rgb(var(--primary-rgb) / 0.35);
+  /* core/party.js lo corre lo justo para que no se salga del reproductor; la flecha sigue en el botón */
+  transform: translateX(var(--hint-shift, 0px));
+  animation: vp-party-bubble 0.25s var(--ease);
+}
+.vp-party-hint::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: calc(17px + var(--hint-shift, 0px));
+  border: 7px solid transparent;
+  border-top-color: rgb(var(--primary-rgb) / 0.5);
+}
+.vp-party-hint__text { color: #fff; font-size: 0.82rem; font-weight: 500; line-height: 1.35; text-align: left; }
+.vp-party-hint__close { display: grid; flex: 0 0 auto; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--text-2); }
+.vp-party-hint__close:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .vp-party-hint { animation: none; } }
+.vp-party-btn__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.vp-cast__party { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.4rem; color: var(--primary-300) !important; }
+.vp-cast .vp-cast__party i { font-size: 1rem; filter: none; }
+
+.vp { --party-w: min(380px, 100%); }
+.vp-party {
+  --party-pad: 1rem;
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: var(--party-w);
+  outline: none;
+  background: rgb(12 10 19 / 0.95);
+  border-left: 1px solid var(--line-2);
+  box-shadow: -24px 0 60px rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.32s var(--ease), visibility 0s linear 0.32s;
+}
+.vp-party.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+.vp-party__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem var(--party-pad);
+  padding-top: calc(0.75rem + var(--safe-top, 0px));
+  border-bottom: 1px solid var(--line-2);
+}
+.vp-party__eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; }
+.vp-party__eyebrow i { color: var(--primary-300); font-size: 1.15rem; }
+.vp-party__intro { display: grid; justify-items: center; align-content: center; flex: 1; gap: 0.75rem; padding: 1.5rem; text-align: center; overflow-y: auto; }
+.vp-party__intro[hidden] { display: none; }
+.vp-party__intro > i { color: var(--primary-300); font-size: 2.75rem; filter: drop-shadow(0 0 18px rgb(var(--primary-rgb) / 0.55)); }
+.vp-party__intro h4 { font-size: 1.15rem; }
+.vp-party__intro p { color: var(--text-2); font-size: 0.88rem; line-height: 1.55; }
+.vp-party__intro .btn { width: 100%; max-width: 260px; justify-content: center; }
+.vp-party__room { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.vp-party__room[hidden] { display: none; }
+.vp-party__status, .vp-party__note { display: flex; gap: 0.5rem; margin: 0.75rem var(--party-pad) 0; padding: 0.5rem 0.7rem; border-radius: var(--r-sm); font-size: 0.78rem; line-height: 1.4; }
+.vp-party__status[hidden], .vp-party__note[hidden] { display: none; }
+.vp-party__status { background: rgb(245 158 11 / 0.16); color: #FCD34D; }
+.vp-party__note { background: rgb(var(--primary-rgb) / 0.16); color: var(--primary-300); }
+.vp-party__invite { display: grid; gap: 0.35rem; padding: 0.75rem var(--party-pad) 0; }
+.vp-party__invite label { color: var(--muted); font-size: 0.74rem; }
+.vp-party__link { display: flex; align-items: center; gap: 0.35rem; }
+.vp-party__link input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.vp-party__link .icon-btn { --s: 36px; flex-shrink: 0; }
+.vp-party__tabs { margin: 0.75rem var(--party-pad) 0; }
+.vp-party__panel { display: flex; flex: 1; flex-direction: column; min-height: 0; padding-top: 0.5rem; }
+.vp-party__panel[hidden] { display: none; }
+.vp-party__messages, .vp-party__people { flex: 1; min-height: 0; margin: 0; padding: 0.25rem var(--party-pad); overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: thin; }
+.vp-party__avatar { --s: 30px; }
+.vp-party__msg { display: flex; gap: 0.55rem; padding: 0.35rem 0; font-size: 0.85rem; }
+.vp-party__msg > div { min-width: 0; }
+.vp-party__msg b { font-size: 0.8rem; font-weight: 600; }
+.vp-party__msg time { color: var(--muted-2); font-size: 0.7rem; }
+.vp-party__msg p { color: var(--text-2); line-height: 1.4; overflow-wrap: anywhere; }
+.vp-party__empty { padding: 1.5rem 0; color: var(--muted); font-size: 0.82rem; text-align: center; }
+.vp-party__form { display: flex; align-items: center; gap: 0.35rem; padding: 0.5rem var(--party-pad); border-top: 1px solid var(--line-2); }
+.vp-party__form input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.vp-party__form input:focus { outline: none; border-color: var(--primary-300); }
+.vp-party__form input:disabled { opacity: 0.6; }
+.vp-party__form .icon-btn { --s: 38px; flex-shrink: 0; color: var(--primary-300); }
+.vp-party__person { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.25rem 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+.vp-party__person.is-away { opacity: 0.55; }
+.vp-party__who { display: grid; min-width: 0; }
+.vp-party__who b { overflow: hidden; font-size: 0.86rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.vp-party__who b small { color: var(--muted); font-weight: 400; }
+.vp-party__who b i { color: #F5C518; font-size: 0.85rem; }
+.vp-party__who > small { color: var(--muted); font-size: 0.72rem; }
+.vp-party__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.vp-party__perm { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: rgb(255 255 255 / 0.05); color: var(--muted); font-size: 0.95rem; transition: background var(--t-fast), color var(--t-fast); }
+.vp-party__perm:hover { background: rgb(255 255 255 / 0.12); color: var(--text); }
+.vp-party__perm.is-on { background: rgb(var(--primary-rgb) / 0.3); color: var(--primary-300); }
+.vp-party__perm.is-danger:hover { background: rgb(239 68 68 / 0.25); color: #FCA5A5; }
+.vp-party__foot { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem var(--party-pad) calc(0.75rem + var(--safe-bottom)); }
+.vp-party__foot .btn { flex: 1; justify-content: center; white-space: nowrap; }
+
+/* Voz: la barra del panel, quién está en ella y quién habla (core/party-voice.js) */
+.vp-voice { display: grid; gap: 0.5rem; margin: 0.75rem var(--party-pad) 0; padding: 0.6rem 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r-md); background: rgb(255 255 255 / 0.03); }
+.vp-voice[hidden] { display: none; }
+.vp-voice__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.vp-voice__title { display: inline-flex; flex: 1 1 auto; align-items: center; gap: 0.4rem; min-width: 0; color: var(--text-2); font-size: 0.8rem; }
+.vp-voice__title i { color: var(--primary-300); font-size: 1.05rem; }
+.vp-voice__mic { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / 0.08); color: var(--muted); }
+.vp-voice__mic.is-on { background: rgb(var(--primary-rgb) / 0.35); color: #fff; }
+.vp-voice__mic.is-speaking { box-shadow: 0 0 0 2px var(--primary-400), 0 0 14px rgb(var(--primary-rgb) / 0.6); }
+.vp-voice__ptt { font-size: 0.78rem; color: var(--text-2); }
+.vp-voice__tap { justify-self: start; }
+.vp-voice__note { display: grid; gap: 0.45rem; color: var(--text-2); font-size: 0.78rem; line-height: 1.45; }
+.vp-voice__note[hidden] { display: none; }
+.vp-voice__note p { display: flex; gap: 0.45rem; }
+.vp-voice__note i { flex: 0 0 auto; color: var(--primary-300); font-size: 1rem; }
+.vp-voice__note-actions { display: flex; gap: 0.4rem; }
+.vp-voice__note-actions[hidden] { display: none; }
+.vp-voice__lead { color: var(--text); font-weight: 500; }
+.vp-voice__lead[hidden] { display: none; }
+.vp-party__who b .vp-party__voice { display: inline-grid; place-items: center; margin-left: 0.3rem; vertical-align: middle; }
+.vp-party__who b .vp-party__voice i { color: var(--primary-300); font-size: 0.85rem; }
+.vp-party__person.is-speaking .vp-party__avatar { box-shadow: 0 0 0 2px var(--primary-400), 0 0 12px rgb(var(--primary-rgb) / 0.7); }
+.vp-party__avatar { transition: box-shadow var(--t-fast); }
+.party-pill__mic.is-on { background: rgb(var(--primary-rgb) / 0.4); color: #fff; }
+
+/* Chat con el panel cerrado: abajo a la derecha, sobre el video; encima de «Saltar intro» y de los avisos si están */
+.vp-party-bubbles { position: absolute; right: max(1.25rem, env(safe-area-inset-right)); bottom: 96px; z-index: 6; display: grid; justify-items: end; gap: 0.4rem; width: min(340px, 60%); pointer-events: none; transition: bottom var(--t) var(--ease); }
+.vp:has(.vp-skip:not([hidden])) .vp-party-bubbles, .vp:has(.vp-next:not([hidden])) .vp-party-bubbles { bottom: 152px; }
+.vp:has(.vp-offer:not([hidden])) .vp-party-bubbles { bottom: 172px; }
+.vp.is-vast .vp-party-bubbles { display: none; }
+.vp-party-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: var(--r-md);
+  background: rgb(10 8 16 / 0.78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: auto;
+  animation: vp-party-bubble 0.25s var(--ease);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.vp-party-bubble.is-leaving { opacity: 0; transform: translateX(10px); }
+.vp-party-bubble__avatar { --s: 26px; flex: 0 0 auto; font-size: 0.8rem; }
+.vp-party-bubble__body { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.vp-party-bubble__body b { color: var(--primary-300); font-size: 0.76rem; font-weight: 600; }
+@keyframes vp-party-bubble { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .vp-party-bubble { animation: none; transition: none; } }
+
+/* Voz: el micrófono y el modo «pulsar para hablar», en el centro a la derecha del video. Se van con los
+   controles, salvo con el micrófono abierto (así se sabe que te oyen) */
+.vp-voice-dock {
+  position: absolute;
+  top: 50%;
+  right: max(1.25rem, env(safe-area-inset-right));
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  transform: translateY(-50%);
+  transition: opacity var(--t) var(--ease);
+}
+.vp-voice-dock[hidden] { display: none; }
+.vp.is-idle .vp-voice-dock:not(.is-live) { opacity: 0; pointer-events: none; }
+.vp.is-vast .vp-voice-dock { display: none; }
+.vp-voice-dock__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 1.2rem;
+  transition: background var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
+  /* Mantener pulsado no selecciona texto, no abre el menú del teléfono ni desplaza */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.vp-voice-dock__btn[hidden] { display: none; }
+.vp-voice-dock__btn:hover { background: rgb(0 0 0 / 0.7); }
+.vp-voice-dock__btn:active { transform: scale(0.94); }
+.vp-voice-dock__mic { width: 54px; height: 54px; font-size: 1.45rem; }
+.vp-voice-dock__mic.is-on { background: rgb(var(--primary-rgb) / 0.85); border-color: transparent; box-shadow: 0 0 0 3px rgb(var(--primary-rgb) / 0.35), var(--glow-sm); }
+.vp-voice-dock__mic.is-speaking { box-shadow: 0 0 0 3px var(--primary-400), 0 0 22px rgb(var(--primary-rgb) / 0.75); }
+.vp-voice-dock__mic.is-ptt:not(.is-on) { border-style: dashed; border-color: rgb(var(--primary-rgb) / 0.7); }
+.vp-voice-dock__mic.is-locked { color: var(--muted); }
+.vp-voice-dock__mode { width: 38px; height: 38px; font-size: 1rem; color: var(--text-2); }
+.vp-voice-dock__mode.is-on { background: rgb(var(--primary-rgb) / 0.35); border-color: rgb(var(--primary-rgb) / 0.6); color: #fff; }
+.vp-voice-dock__sound { width: 38px; height: 38px; font-size: 1rem; background: rgb(245 158 11 / 0.85); border-color: transparent; animation: vp-voice-pulse 1.6s ease-in-out infinite; }
+@keyframes vp-voice-pulse { 50% { box-shadow: 0 0 0 6px rgb(245 158 11 / 0.25); } }
+@media (prefers-reduced-motion: reduce) { .vp-voice-dock__sound { animation: none; } }
+
+/* Guía de CineFlix Party (core/party-guide.js): tapa el reproductor, resalta una parte y explica qué es */
+.vp-guide { position: absolute; inset: 0; z-index: 30; outline: none; }
+.vp-guide[hidden] { display: none; }
+.vp-guide__spot {
+  position: absolute;
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 9999px rgb(5 4 10 / 0.72), 0 0 0 2px var(--primary-400), 0 0 26px rgb(var(--primary-rgb) / 0.55);
+  pointer-events: none;
+  transition: left 0.28s var(--ease), top 0.28s var(--ease), width 0.28s var(--ease), height 0.28s var(--ease);
+}
+.vp-guide.is-centered .vp-guide__spot { box-shadow: 0 0 0 9999px rgb(5 4 10 / 0.72); }
+.vp-guide__card {
+  position: absolute;
+  width: min(340px, calc(100% - 24px));
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid rgb(var(--primary-rgb) / 0.45);
+  border-radius: var(--r-lg);
+  background: rgb(14 11 22 / 0.97);
+  box-shadow: var(--shadow-3), 0 0 32px rgb(var(--primary-rgb) / 0.3);
+  transition: left 0.28s var(--ease), top 0.28s var(--ease);
+}
+.vp-guide.is-preparing .vp-guide__card { visibility: hidden; }
+.vp-guide__step { color: var(--primary-300); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.vp-guide__card h4 { margin: 0.25rem 0 0.35rem; font-size: 1.02rem; }
+.vp-guide__card p { color: var(--text-2); font-size: 0.86rem; line-height: 1.5; }
+.vp-guide__actions { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.9rem; }
+.vp-guide__actions .btn[hidden] { display: none; }
+.vp-guide__skip { margin-right: auto; padding-inline: 0.4rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .vp-guide__spot, .vp-guide__card { transition: none; } }
+.vp-party__head-actions { display: inline-flex; align-items: center; gap: 0.15rem; }
+.vp-party__head-actions .icon-btn[hidden] { display: none; }
+
+/* El panel no tapa el video: a un lado o, en un teléfono en vertical, debajo. El reproductor se queda con el resto */
+@media (min-width: 768px), (orientation: landscape) {
+  .vp.is-party-open video { width: calc(100% - var(--party-w)); }
+  .vp.is-party-open .vp-controls, .vp.is-party-open .player__bar, .vp.is-party-open .player__loader, .vp.is-party-open .vp-cast, .vp.is-party-open .vp-message { right: var(--party-w); width: auto; }
+  .vp.is-party-open .vp-cues, .vp.is-party-open .vp-bigplay, .vp.is-party-open .vp-toast, .vp.is-party-open .vp-center { left: calc((100% - var(--party-w)) / 2); }
+  .vp.is-party-open .vp-next, .vp.is-party-open .vp-offer, .vp.is-party-open .vp-voice-dock { right: calc(var(--party-w) + 1.25rem); }
+  .vp.is-party-open .vp-cues { width: min(92%, calc(100% - var(--party-w) - 40px)); }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .vp-party { inset: auto 0 0; width: 100%; height: 64%; border-top: 1px solid var(--line-2); border-left: 0; transform: translateY(100%); }
+  .vp-party-bubbles { right: 0.75rem; bottom: 84px; width: min(320px, calc(100% - 1.5rem)); }
+  /* Encima de la fila central (retroceder, reproducir, avanzar), que llega casi al borde. Con el panel
+     abierto, el video es una franja: el micrófono queda en el panel */
+  .vp-voice-dock { right: 0.6rem; top: calc(50% - 96px); }
+  .vp.is-party-open .vp-voice-dock { display: none; }
+  .vp-voice-dock__mic { width: 46px; height: 46px; font-size: 1.25rem; }
+  .vp-voice-dock__mode, .vp-voice-dock__sound { width: 36px; height: 36px; }
+  .vp.is-party-open video { height: 36%; }
+  .vp.is-party-open .vp-controls { bottom: 64%; }
+  .vp.is-party-open .vp-cues { bottom: calc(64% + 0.5rem); }
+  .vp.is-party-open .vp-center { top: 18%; }
+  .vp.is-party-open .player__loader, .vp.is-party-open .vp-cast, .vp.is-party-open .vp-message { bottom: 64%; }
+}
+/* Teléfono en horizontal: hay poca altura, solo lo esencial */
+@media (max-width: 1023px) and (orientation: landscape) {
+  .vp { --party-w: min(320px, 50%); }
+  .vp-party__invite label { display: none; }
+  .vp-party__head { padding-block: 0.25rem; }
+  .vp-party__invite { padding-top: 0.25rem; }
+  .vp-party__tabs { margin-top: 0.35rem; }
+  .vp-party__foot { flex-wrap: nowrap; padding-block: 0.25rem; }
+  .vp-party__foot .btn { --btn-h: 30px; padding-inline: 0.5rem; font-size: 0.74rem; }
+}
+
+/* Abajo a la izquierda: a la derecha están Aladdín y «Instala CineFlix» */
+.party-pill {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 0.65rem 0.55rem 0.9rem;
+  border: 1px solid rgb(var(--primary-rgb) / 0.35);
+  border-radius: var(--r-lg);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-2);
+  font-size: 0.85rem;
+}
+.party-pill > i { color: var(--primary-300); font-size: 1.2rem; }
+@media (max-width: 1023px) {
+  /* Sobre la barra de pestañas y, si está, sobre Aladdín */
+  .party-pill { left: var(--gutter); right: var(--gutter); bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px); justify-content: center; }
+  body:has(cf-aladdin:not([hidden])) .party-pill { bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px + 70px); }
+}
+
+.party-invite__card { display: grid; justify-items: center; gap: 0.9rem; width: min(440px, 100%); }
+.party-invite__poster { width: 154px; height: auto; border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+.party-invite__icon { color: var(--primary-300); font-size: 4rem; filter: drop-shadow(0 0 22px rgb(var(--primary-rgb) / 0.55)); }
+.party-invite h1 { font-size: clamp(1.35rem, 1.1rem + 1.4vw, 2rem); line-height: 1.2; }
+.party-invite p { color: var(--text-2); font-size: 0.95rem; line-height: 1.55; }
+.party-invite__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.25rem; }
+
+/* ---------- Teléfonos y tablets: sin los efectos que cuestan fotogramas en gama baja ----------
+   El mismo criterio que isTouch (core/utils.js). Sin desenfoque, lo translúcido va opaco o casi para
+   seguir siendo legible; Aladdín hereda estos tokens y tiene su propia regla (no sale de su Shadow DOM). */
+@media (hover: none), (pointer: coarse) {
+  :root { --glass: rgb(16 13 24 / 0.94); --glass-strong: rgb(12 10 19); }
+  body { background-attachment: scroll; }
+  body::before { display: none; }
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .overlay { background: rgb(4 3 8 / 0.8); }
+  .btn--glass, .icon-btn--glass { background: rgb(16 13 24 / 0.6); }
+  .auth__card { background: rgb(12 10 19 / 0.92); }
+}
+
+/* ---------- Reproductor para otros sitios (/embed) ----------
+   Solo el reproductor, a la medida del iframe. Arriba a la izquierda, el logo pequeño que abre el título
+   en CineFlix (pestaña nueva); con ?title=0, sin el título del video */
+.embed-body { min-height: 100vh; background: #000; overflow: hidden; }
+.player__brand {
+  display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0; height: 36px; padding: 0 0.7rem 0 0.4rem;
+  border-radius: 999px; background: rgb(255 255 255 / 0.12); border: 1px solid var(--line-2); color: var(--text);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-family: var(--font-display); font-size: 0.82rem; font-weight: 600;
+  transition: background 0.2s ease;
+}
+.player__brand:hover { background: rgb(255 255 255 / 0.2); }
+.player__brand .brand__mark { width: 24px; height: 24px; }
+.player__brand b { color: var(--primary-300); font-weight: 700; }
+.player.is-untitled .player__heading h3, .player.is-untitled #vpSubheading { visibility: hidden; }
+@media (max-width: 480px) {
+  .player__brand span { display: none; }
+  .player__brand { padding: 0 0.3rem; }
+}
+.embed-unavailable {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  padding: 1.5rem; background: radial-gradient(circle at 50% 30%, rgb(var(--primary-rgb) / 0.18), transparent 60%), #000; text-align: center;
+}
+.embed-unavailable__mark { width: 48px; height: 48px; }
+.embed-unavailable p { max-width: 32rem; color: var(--text-2); }
